@@ -1,12 +1,10 @@
 DB = {
-	'chunks': [],
-	'vectors': []
+	'documents': []
 }
 
-def add(chunks, vectors):
-	DB['chunks'].extend(chunks)
-	DB['vectors'].extend(vectors)
+def add(documents):
+	DB['documents'].extend(documents)
 
 
 def get():
-	return DB['chunks'], DB['vectors']
+	return DB['documents']

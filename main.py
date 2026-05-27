@@ -26,9 +26,16 @@ def greet_llm():
 @app.post("/ingest")
 def ingest(doc: Doc):
     chunks = chunk_text(doc.text)
-    vectors = [embed(c) for c in chunks]
+    documents = []
 
-    add(chunks, vectors)
+    for chunk in chunks:
+        documents.append({
+            'chunk_id': chunk['chunk_id'],
+            'text': chunk['text'],
+            'vector': embed(chunk['text'])
+        })
+
+    add(documents)
 
     return {"chunks": len(chunks)}
 
@@ -36,7 +43,7 @@ def ingest(doc: Doc):
 def query(q: Query):
     results = search(q.question)
 
-    context = "\n\n".join([r[0] for r in results])
+    context = "\n\n".join([r["text"] for r in results])
 
     prompt = f"""
 Use ONLY this context.
@@ -54,8 +61,5 @@ Answer clearly.
 
     return {
         "answer": answer,
-        "sources": [
-            {"text": r[0], "score": r[1]}
-            for r in results
-        ]
+        "sources": results
     }

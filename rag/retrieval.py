@@ -3,13 +3,13 @@ from rag.store import get
 from rag.embeddings import embed
 
 def search(query, top_k=3):
-	chunks, vectors = get()
+	docs = get()
 
-	if not vectors:
+	if not docs:
 		return []
 	
 	q = embed(query)
-	vectors = np.array(vectors)
+	vectors = np.array([d['vector'] for d in docs])
 
 	scores = np.dot(vectors, q) / (
 		np.linalg.norm(vectors, axis=1) * np.linalg.norm(q)
@@ -17,4 +17,13 @@ def search(query, top_k=3):
 
 	idx = np.argsort(scores)[-top_k:][::-1]
 
-	return [(chunks[i], float(scores[i])) for i in idx]
+	results = []
+
+	for i in idx:
+		results.append({
+			"chunk_id": docs[i]["chunk_id"],
+            "text": docs[i]["text"],
+            "score": float(scores[i])
+		})
+
+	return results
